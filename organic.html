@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Virtual Labs | Organic Food Supply Chain | Blockchain Simulation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234076e0'%3E%3Cpath d='M4 4h16v2H4V4zm2 4h12v2H6V8zm14 4H4v2h16v-2zm-2 4H6v2h12v-2z'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Raleway:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f9fc;
+      font-family: 'Open Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .vlabs-header {
+      background: white;
+      border-bottom: 8px solid #ff6600;
+      font-family: 'Raleway', sans-serif;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .vlabs-lab-name {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #2c99ce;
+      letter-spacing: -0.3px;
+    }
+    .vlabs-lab-name small {
+      font-size: 0.9rem;
+      color: #ff6600;
+      font-weight: 500;
+    }
+    .nav-pills .nav-link {
+      color: #3e6389;
+      font-weight: 600;
+      border-radius: 30px;
+      transition: all 0.2s;
+    }
+    .nav-pills .nav-link.active {
+      background-color: #ff6600;
+      color: white;
+    }
+    .nav-pills .nav-link:not(.active):hover {
+      background-color: #fff0e6;
+      color: #ff6600;
+    }
+    .simulation-panel {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+      padding: 1.8rem 1.5rem;
+      margin-bottom: 2rem;
+      transition: all 0.2s;
+    }
+    .card-stats {
+      background: #fef9f4;
+      border-left: 5px solid #ff6600;
+      border-radius: 20px;
+      padding: 1rem;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+    .card-stats:hover {
+      transform: translateY(-3px);
+    }
+    .stat-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #2c3e66;
+    }
+    .badge-state {
+      font-size: 0.75rem;
+      padding: 6px 12px;
+      border-radius: 40px;
+      background: #eef2f7;
+      font-weight: 600;
+    }
+    .product-card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #e9ecef;
+      transition: all 0.2s;
+    }
+    .product-card:hover {
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+      border-color: #ffd9c2;
+    }
+    .supply-chain-timeline {
+      background: #fafbfd;
+      border-radius: 24px;
+      padding: 1.2rem;
+      border: 1px solid #eef2f8;
+    }
+    .step-badge {
+      background: #eef2fa;
+      border-radius: 60px;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #2c3e66;
+    }
+    .step-active {
+      background: #ff6600;
+      color: white;
+      box-shadow: 0 4px 8px rgba(255,102,0,0.2);
+    }
+    .step-completed {
+      background: #2c99ce;
+      color: white;
+    }
+    .btn-outline-orange {
+      border: 1px solid #ff6600;
+      color: #ff6600;
+      border-radius: 40px;
+      transition: all 0.2s;
+    }
+    .btn-outline-orange:hover {
+      background: #ff6600;
+      color: white;
+    }
+    .btn-orange {
+      background: #ff6600;
+      border: none;
+      color: white;
+      border-radius: 40px;
+      font-weight: 600;
+      padding: 8px 18px;
+      transition: 0.2s;
+    }
+    .btn-orange:hover {
+      background: #e05a00;
+      transform: translateY(-1px);
+    }
+    footer {
+      background: #111111;
+      color: #ccc;
+      font-size: 13px;
+      font-family: 'Raleway', sans-serif;
+      padding: 1.5rem 0;
+      margin-top: 2rem;
+    }
+    .hash-text {
+      font-family: monospace;
+      background: #f1f3f5;
+      padding: 2px 6px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+    }
+    .table-responsive-sm {
+      border-radius: 20px;
+    }
+    .input-group-custom input, .input-group-custom select {
+      border-radius: 60px;
+    }
+    @media (max-width: 768px) {
+      .simulation-panel {
+        padding: 1rem;
+      }
+      .vlabs-lab-name {
+        font-size: 1.3rem;
+      }
+    }
+    .ledger-card {
+      background: #fef9f0;
+      border-radius: 20px;
+      border-left: 6px solid #ffaa44;
+    }
+    .dropdown-fix {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="vlabs-header py-3">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center">
+      <div class="vlabs-lab-name">
+        🌾 Organic Food TrustChain <small>| Blockchain Smart Contract Simulation</small>
+      </div>
+      <div class="text-muted small">
+        <i class="fas fa-farm"></i> From Farm to Fork — Immutable ledger
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container mt-4">
+  <ul class="nav nav-pills justify-content-start flex-wrap mb-4" id="simulationTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="dashboard-tab" data-bs-toggle="pill" data-bs-target="#dashboard" type="button" role="tab"><i class="fas fa-chart-line me-2"></i> Dashboard</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="add-product-tab" data-bs-toggle="pill" data-bs-target="#addProduct" type="button" role="tab"><i class="fas fa-seedling me-2"></i> Register Product</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="track-tab" data-bs-toggle="pill" data-bs-target="#track" type="button" role="tab"><i class="fas fa-search me-2"></i> Track & Verify</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="supply-tab" data-bs-toggle="pill" data-bs-target="#supplyChain" type="button" role="tab"><i class="fas fa-truck me-2"></i> Move Stage (Smart Contract)</button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- DASHBOARD PANEL -->
+    <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
+      <div class="simulation-panel">
+        <h4 class="mb-4"><i class="fas fa-chart-simple me-2 text-primary"></i> Supply Chain Overview</h4>
+        <div class="row g-4 mb-5">
+          <div class="col-md-3 col-6">
+            <div class="card-stats text-center">
+              <div><i class="fas fa-boxes fa-2x text-warning"></i></div>
+              <div class="stat-number" id="totalProductsCount">0</div>
+              <div class="text-muted">Total Batches</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="card-stats text-center">
+              <div><i class="fas fa-check-circle fa-2x text-success"></i></div>
+              <div class="stat-number" id="deliveredCount">0</div>
+              <div class="text-muted">Delivered (Retail)</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="card-stats text-center">
+              <div><i class="fas fa-tractor fa-2x text-primary"></i></div>
+              <div class="stat-number" id="farmStageCount">0</div>
+              <div class="text-muted">At Farm / Harvest</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="card-stats text-center">
+              <div><i class="fas fa-cubes fa-2x text-info"></i></div>
+              <div class="stat-number" id="transitCount">0</div>
+              <div class="text-muted">Processing/Transit</div>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="mt-3"><i class="fas fa-list-ul me-2"></i> Latest Organic Batches</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle" id="dashboardProductTable">
+            <thead class="table-light">
+              <tr><th>Product ID</th><th>Product Name</th><th>Origin Farm</th><th>Current Stage</th><th>Last Updated</th></tr>
+            </thead>
+            <tbody id="dashboardProductList">
+              <tr><td colspan="5" class="text-center text-muted">No batches registered. Click "Register Product"</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-3 text-muted small"><i class="fas fa-link"></i> Blockchain immutable records: each stage transition is stored as a transaction block.</div>
+      </div>
+    </div>
+
+    <!-- REGISTER NEW PRODUCT -->
+    <div class="tab-pane fade" id="addProduct" role="tabpanel">
+      <div class="simulation-panel">
+        <h4><i class="fas fa-leaf me-2 text-success"></i> Register New Organic Batch (Smart Contract)</h4>
+        <p class="text-secondary">Fill in basic information. A unique Product ID will be auto-generated on the blockchain.</p>
+        <form id="registerProductForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="prodName" placeholder="e.g., Organic Avocados" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Farm / Origin <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="prodOrigin" placeholder="Sunrise Organics, CA" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Harvest Date</label>
+              <input type="date" class="form-control" id="harvestDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Certification (Organic)</label>
+              <input type="text" class="form-control" id="certification" placeholder="USDA Organic / EU Organic">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-orange px-4"><i class="fas fa-plus-circle"></i> Mint Product (Auto ID + Blockchain Tx)</button>
+            </div>
+          </div>
+        </form>
+        <hr>
+        <div class="ledger-card p-3 mt-3">
+          <i class="fas fa-link text-warning"></i> <strong>Smart Contract Logic:</strong> `addBatch()` generates unique ID (e.g., ORG-XXXXXX), emits event, assigns initial state = <span class="badge bg-secondary">Harvested on Farm</span>. Record stored permanently.
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACK & VERIFY -->
+    <div class="tab-pane fade" id="track" role="tabpanel">
+      <div class="simulation-panel">
+        <h4><i class="fas fa-qrcode me-2"></i> Product Traceability & Verification</h4>
+        <div class="row align-items-end g-3 mb-4">
+          <div class="col-md-8">
+            <label class="form-label">Enter Product/Batch ID (e.g., ORG-874392)</label>
+            <input type="text" id="trackProductId" class="form-control" placeholder="ORG-XXXXXX">
+          </div>
+          <div class="col-md-4">
+            <button class="btn btn-orange w-100" id="verifyProductBtn"><i class="fas fa-check-double"></i> Verify & Trace</button>
+          </div>
+        </div>
+        <div id="verificationResult" style="display:none;" class="mt-4 p-3 rounded-3 bg-light">
+          <div id="verifContent"></div>
+        </div>
+        <div class="alert alert-info mt-2"><i class="fas fa-info-circle"></i> Blockchain verification shows immutable history — each stage transfer is hashed.</div>
+      </div>
+    </div>
+
+    <!-- MOVE STAGE (Smart Contract) -->
+    <div class="tab-pane fade" id="supplyChain" role="tabpanel">
+      <div class="simulation-panel">
+        <h4><i class="fas fa-cogs me-2 text-warning"></i> Smart Contract Automation: Transition Stage</h4>
+        <p>Update product status along the organic food supply chain: <strong>Harvested → Processed/Packaged → In Transit → Delivered to Retail</strong></p>
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label>Select Product Batch</label>
+            <select id="productSelectStage" class="form-select dropdown-fix"></select>
+          </div>
+          <div class="col-md-5">
+            <label>Next Supply Chain Stage</label>
+            <select id="stageSelect" class="form-select">
+              <option value="Harvested on Farm">🌱 Harvested on Farm</option>
+              <option value="Processed & Packaged">🏭 Processed & Packaged</option>
+              <option value="In Transit (Logistics)">🚚 In Transit (Logistics)</option>
+              <option value="Delivered to Retail / Consumer">🏬 Delivered to Retail / Consumer</option>
+            </select>
+            <div class="form-text">Smart contract enforces sequential order (cannot skip or go back).</div>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-orange w-100" id="transitionStageBtn"><i class="fas fa-exchange-alt"></i> Execute</button>
+          </div>
+        </div>
+        <hr>
+        <h6 class="mt-3"><i class="fas fa-history"></i> Full Supply Chain History (All Batches)</h6>
+        <div id="globalHistoryContainer" class="mt-2" style="max-height: 260px; overflow-y: auto;">
+          <ul class="list-group list-group-flush" id="historyList">
+            <li class="list-group-item bg-transparent">No transactions yet — register a batch to start.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container text-center">
+    <span>© Blockchain Virtual Lab — Organic Food Supply Chain | Smart Contract Automation | Auto‑generated IDs | Immutable Ledger</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ---------- BLOCKCHAIN SIMULATION ----------
+  let blockchainProducts = [];
+  let transactionLedger = [];
+
+  // Helper: generate block hash (simulated)
+  function generateBlockHash(data) {
+    let str = JSON.stringify(data) + Date.now() + Math.random();
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return "0x" + Math.abs(hash).toString(16).substring(0, 12);
+  }
+
+  // Helper: auto‑generate ID (ORG-XXXXXX)
+  function generateProductId() {
+    const randomPart = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+    return "ORG-" + randomPart;
+  }
+
+  // Smart contract: register new product (auto ID)
+  function addProductToBlockchain(name, origin, harvestDate, certification) {
+    const productId = generateProductId();
+    const now = new Date().toLocaleString();
+    const newProduct = {
+      id: productId,
+      name: name.trim(),
+      origin: origin.trim(),
+      harvestDate: harvestDate || "N/A",
+      certification: certification.trim() || "Standard Organic",
+      currentStage: "Harvested on Farm",
+      stageHistory: [{ stage: "Harvested on Farm", timestamp: now, actor: "Farm Smart Contract" }],
+      createdAt: now,
+      txHash: generateBlockHash({ id: productId, name, origin, action: "MINT" })
+    };
+    blockchainProducts.push(newProduct);
+    transactionLedger.unshift({
+      type: "PRODUCT_REGISTERED",
+      productId: productId,
+      productName: name,
+      stage: "Harvested on Farm",
+      timestamp: now,
+      tx: newProduct.txHash
+    });
+    saveToLocal();
+    refreshAllUI();   // force all dropdowns & dashboard to update immediately
+    return newProduct;
+  }
+
+  const stageOrder = ["Harvested on Farm", "Processed & Packaged", "In Transit (Logistics)", "Delivered to Retail / Consumer"];
+
+  function transitionProductStage(productId, targetStage) {
+    const product = blockchainProducts.find(p => p.id === productId);
+    if (!product) return { success: false, msg: "Product not found on blockchain." };
+    const currentIdx = stageOrder.indexOf(product.currentStage);
+    const targetIdx = stageOrder.indexOf(targetStage);
+    if (targetIdx === -1) return { success: false, msg: "Invalid stage." };
+    if (targetIdx <= currentIdx) return { success: false, msg: `Smart contract violation: cannot move to '${targetStage}' from '${product.currentStage}'. Must follow forward trace.` };
+    if (targetIdx !== currentIdx+1) return { success: false, msg: `Sequential error: you can only advance to the next immediate stage. Current: ${product.currentStage}` };
+    
+    const oldStage = product.currentStage;
+    product.currentStage = targetStage;
+    const transitionTime = new Date().toLocaleString();
+    product.stageHistory.push({ stage: targetStage, timestamp: transitionTime, actor: "SupplyChainAutomation" });
+    const newTx = generateBlockHash({ id: productId, from: oldStage, to: targetStage, time: transitionTime });
+    transactionLedger.unshift({
+      type: "STAGE_CHANGE",
+      productId: productId,
+      productName: product.name,
+      fromStage: oldStage,
+      toStage: targetStage,
+      timestamp: transitionTime,
+      tx: newTx
+    });
+    saveToLocal();
+    refreshAllUI();   // update everything after stage change
+    return { success: true, msg: `Blockchain updated: ${product.name} moved to ${targetStage}. Tx: ${newTx.substring(0,10)}...` };
+  }
+
+  // Persistent storage
+  function saveToLocal() {
+    localStorage.setItem("organicBlockchain", JSON.stringify({ products: blockchainProducts, ledger: transactionLedger }));
+  }
+
+  // ----- RICH DEMO DATA (6 products with various stages) -----
+  function seedDemoData() {
+    const demoProducts = [
+      { id: "ORG-874392", name: "Organic Kale", origin: "Green Valley Farm", harvestDate: "2025-04-10", certification: "USDA Organic", currentStage: "Processed & Packaged", stageHistory: [
+          { stage: "Harvested on Farm", timestamp: "2025-04-10 09:00", actor: "Farm" },
+          { stage: "Processed & Packaged", timestamp: "2025-04-12 14:30", actor: "Automation" }
+        ], createdAt: "2025-04-10", txHash: "0x3f2a8b1c4d" },
+      { id: "ORG-561234", name: "Heirloom Tomatoes", origin: "Sunrise Organics", harvestDate: "2025-04-01", certification: "EU Organic", currentStage: "In Transit (Logistics)", stageHistory: [
+          { stage: "Harvested on Farm", timestamp: "2025-04-01 07:30", actor: "Farm" },
+          { stage: "Processed & Packaged", timestamp: "2025-04-03 10:20", actor: "Factory" },
+          { stage: "In Transit (Logistics)", timestamp: "2025-04-05 08:00", actor: "Logistics" }
+        ], createdAt: "2025-04-01", txHash: "0x9d7e2c1a" },
+      { id: "ORG-129876", name: "Organic Blueberries", origin: "Blue Ridge Farm", harvestDate: "2025-04-15", certification: "USDA Organic", currentStage: "Harvested on Farm", stageHistory: [
+          { stage: "Harvested on Farm", timestamp: "2025-04-15 06:45", actor: "Farm" }
+        ], createdAt: "2025-04-15", txHash: "0xa1b2c3d4e5" },
+      { id: "ORG-543210", name: "Free-Range Eggs", origin: "Happy Hens Co-op", harvestDate: "2025-04-12", certification: "Certified Humane", currentStage: "Processed & Packaged", stageHistory: [
+          { stage: "Harvested on Farm", timestamp: "2025-04-12 08:00", actor: "Farm" },
+          { stage: "Processed & Packaged", timestamp: "2025-04-13 11:15", actor: "Packing Unit" }
+        ], createdAt: "2025-04-12", txHash: "0xb4c5d6e7f8" },
+      { id: "ORG-998877", name: "Raw Organic Honey", origin: "BeeJoyful Apiaries", harvestDate: "2025-04-05", certification: "USDA Organic", currentStage: "Delivered to Retail / Consumer", stageHistory: [
+          { stage: "Harvested on Farm", timestamp: "2025-04-05 10:00", actor: "Farm" },
+          { stage: "Processed & Packaged", timestamp: "2025-04-06 13:20", actor: "Factory" },
+          { stage: "In Transit (Logistics)", timestamp: "2025-04-08 09:10", actor: "Logistics" },
+          { stage: "Delivered to Retail / Consumer", timestamp: "2025-04-10 16:45", actor: "Retailer" }
+        ], createdAt: "2025-04-05", txHash: "0x1a2b3c4d" },
+      { id: "ORG-445566", name: "Organic Quinoa", origin: "Andean Harvest", harvestDate: "2025-04-02", certification: "Fair Trade + Organic", currentStage: "In Transit (Logistics)", stageHistory: [
+          { stage: "Harvested on Farm", timestamp: "2025-04-02 07:00", actor: "Farm" },
+          { stage: "Processed & Packaged", timestamp: "2025-04-04 09:30", actor: "Processing Plant" },
+          { stage: "In Transit (Logistics)", timestamp: "2025-04-07 14:20", actor: "Shipping" }
+        ], createdAt: "2025-04-02", txHash: "0xe9f8g7h6" }
+    ];
+    const demoLedger = [];
+    for (const p of demoProducts) {
+      demoLedger.push({ type: "PRODUCT_REGISTERED", productId: p.id, productName: p.name, stage: "Harvested on Farm", timestamp: p.stageHistory[0].timestamp, tx: p.txHash });
+      for (let i = 1; i < p.stageHistory.length; i++) {
+        demoLedger.unshift({ type: "STAGE_CHANGE", productId: p.id, productName: p.name, fromStage: p.stageHistory[i-1].stage, toStage: p.stageHistory[i].stage, timestamp: p.stageHistory[i].timestamp, tx: generateBlockHash({ ev: i }) });
+      }
+    }
+    return { products: demoProducts, ledger: demoLedger };
+  }
+
+  function loadFromLocal() {
+    const data = localStorage.getItem("organicBlockchain");
+    if (data) {
+      try {
+        const parsed = JSON.parse(data);
+        blockchainProducts = parsed.products || [];
+        transactionLedger = parsed.ledger || [];
+        if (blockchainProducts.length === 0) throw new Error("empty");
+      } catch(e) { 
+        const seeded = seedDemoData();
+        blockchainProducts = seeded.products;
+        transactionLedger = seeded.ledger;
+        saveToLocal();
+      }
+    } else {
+      const seeded = seedDemoData();
+      blockchainProducts = seeded.products;
+      transactionLedger = seeded.ledger;
+      saveToLocal();
+    }
+  }
+
+  // ---------- UI REFRESH (fixes dropdown & all displays) ----------
+  function refreshProductDropdown() {
+    const selectEl = document.getElementById("productSelectStage");
+    if (!selectEl) return;
+    if (blockchainProducts.length === 0) {
+      selectEl.innerHTML = '<option value="">-- No batches available --</option>';
+      return;
+    }
+    let options = '<option value="">-- Select Batch --</option>';
+    blockchainProducts.forEach(p => {
+      options += `<option value="${p.id}">${p.id} - ${p.name} (${p.currentStage})</option>`;
+    });
+    selectEl.innerHTML = options;
+  }
+
+  function refreshDashboardStats() {
+    const total = blockchainProducts.length;
+    const delivered = blockchainProducts.filter(p => p.currentStage === "Delivered to Retail / Consumer").length;
+    const farmStage = blockchainProducts.filter(p => p.currentStage === "Harvested on Farm").length;
+    const transit = blockchainProducts.filter(p => p.currentStage === "Processed & Packaged" || p.currentStage === "In Transit (Logistics)").length;
+    document.getElementById("totalProductsCount").innerText = total;
+    document.getElementById("deliveredCount").innerText = delivered;
+    document.getElementById("farmStageCount").innerText = farmStage;
+    document.getElementById("transitCount").innerText = transit;
+  }
+
+  function refreshProductTable() {
+    const tbody = document.getElementById("dashboardProductList");
+    if (!tbody) return;
+    if (blockchainProducts.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center">No batches registered.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = "";
+    blockchainProducts.slice().reverse().forEach(prod => {
+      const row = `<tr>
+        <td><span class="hash-text">${prod.id}</span></td>
+        <td><strong>${escapeHtml(prod.name)}</strong></td>
+        <td>${escapeHtml(prod.origin)}</td>
+        <td><span class="badge-state" style="background:#fff0e6; color:#b45f06;">${prod.currentStage}</span></td>
+        <td>${prod.stageHistory[prod.stageHistory.length-1]?.timestamp || prod.createdAt}</td>
+      </tr>`;
+      tbody.insertAdjacentHTML('beforeend', row);
+    });
+  }
+
+  function refreshHistory() {
+    const historyContainer = document.getElementById("historyList");
+    if (!historyContainer) return;
+    if (transactionLedger.length === 0) {
+      historyContainer.innerHTML = '<li class="list-group-item bg-transparent">No blockchain events recorded.</li>';
+      return;
+    }
+    historyContainer.innerHTML = transactionLedger.map(ev => {
+      if (ev.type === "PRODUCT_REGISTERED") {
+        return `<li class="list-group-item bg-transparent small"><i class="fas fa-leaf text-success me-2"></i> <strong>MINT</strong> | Product: ${ev.productName} (${ev.productId}) | Stage: ${ev.stage} | ${ev.timestamp} <span class="hash-text">${ev.tx?.substring(0,8)}...</span></li>`;
+      } else {
+        return `<li class="list-group-item bg-transparent small"><i class="fas fa-exchange-alt text-warning me-2"></i> <strong>STATE TRANSITION</strong> | ${ev.productName} moved from "${ev.fromStage}" ➜ "${ev.toStage}" | ${ev.timestamp} <span class="hash-text">${ev.tx?.substring(0,8)}...</span></li>`;
+      }
+    }).join('');
+  }
+
+  function refreshAllUI() {
+    refreshDashboardStats();
+    refreshProductTable();
+    refreshProductDropdown();
+    refreshHistory();
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // Trace & verify
+  function showVerification(productId) {
+    const product = blockchainProducts.find(p => p.id === productId);
+    if (!product) {
+      Swal.fire({ icon: 'error', title: 'Not Found', text: 'Batch ID not found on distributed ledger.' });
+      return false;
+    }
+    const historyHtml = `<div class="border-start border-3 border-warning ps-3">
+      <h5><i class="fas fa-seedling"></i> ${escapeHtml(product.name)} <span class="hash-text">${product.id}</span></h5>
+      <p><strong>Origin Farm:</strong> ${escapeHtml(product.origin)} | Certification: ${escapeHtml(product.certification)} | Harvest: ${product.harvestDate}</p>
+      <p><strong>Current State:</strong> <span class="badge bg-warning text-dark">${product.currentStage}</span></p>
+      <p><strong>Blockchain Mint Tx:</strong> <code>${product.txHash}</code></p>
+      <div class="mt-2"><strong>Full Immutable History (Smart Contract Log):</strong><ul>${product.stageHistory.map(s => `<li>📌 ${s.stage} — ${s.timestamp} (${s.actor})</li>`).join('')}</ul></div>
+      <div class="mt-2 alert alert-success"><i class="fas fa-check-circle"></i> Verified on Organic Supply Chain Blockchain • Data tamper-proof</div>
+    </div>`;
+    document.getElementById("verificationResult").style.display = "block";
+    document.getElementById("verifContent").innerHTML = historyHtml;
+    return true;
+  }
+
+  // ----- EVENT LISTENERS -----
+  document.getElementById("registerProductForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("prodName").value;
+    const origin = document.getElementById("prodOrigin").value;
+    const harvestDate = document.getElementById("harvestDate").value;
+    const cert = document.getElementById("certification").value;
+    if (!name || !origin) {
+      Swal.fire("Missing Info", "Product name and farm origin are required", "warning");
+      return;
+    }
+    const newProduct = addProductToBlockchain(name, origin, harvestDate, cert);
+    Swal.fire({ icon: 'success', title: 'Blockchain Transaction Success', text: `New batch ${newProduct.id} registered on ledger.` });
+    document.getElementById("registerProductForm").reset();
+    // optional: switch to dashboard
+    const dashboardBtn = document.querySelector('[data-bs-target="#dashboard"]');
+    if(dashboardBtn) dashboardBtn.click();
+  });
+
+  document.getElementById("verifyProductBtn").addEventListener("click", () => {
+    const pid = document.getElementById("trackProductId").value.trim();
+    if (!pid) { Swal.fire("Enter Product ID", "Example: ORG-874392", "info"); return; }
+    showVerification(pid);
+  });
+
+  document.getElementById("transitionStageBtn").addEventListener("click", async () => {
+    const productId = document.getElementById("productSelectStage").value;
+    const targetStage = document.getElementById("stageSelect").value;
+    if (!productId) { Swal.fire("Select Product", "Please choose a product batch", "warning"); return; }
+    const result = transitionProductStage(productId, targetStage);
+    if (result.success) {
+      await Swal.fire({ icon: 'success', title: 'Smart Contract Executed', text: result.msg });
+    } else {
+      Swal.fire({ icon: 'error', title: 'Transaction Reverted', text: result.msg });
+    }
+  });
+
+  // initialization
+  loadFromLocal();
+  refreshAllUI();
+</script>
+</body>
+</html>
